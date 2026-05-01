@@ -7,6 +7,11 @@ data/raw/*.csv.gz
 # Heavy spatial layers (kept locally)
 data/spatial/sr_311_*.geojson*
 data/spatial/impervious_*.geojson*
+data/spatial/historical/
+data/raw/historical/
+
+# R run-time droppings
+Rplots.pdf
 
 # R / RStudio
 .Rhistory

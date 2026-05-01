@@ -1,0 +1,175 @@
+---
+title: "Background: Racial Covenants and the Geography of Mid-Century Washington"
+subtitle: "Section 2 of: *Imprinted on the asphalt — physical and social geography in Washington, DC*"
+author: "[author], [affiliation]"
+date: today
+format:
+  pdf:
+    documentclass: article
+    geometry:
+      - margin=1in
+    fontsize: 11pt
+    linestretch: 1.15
+    fig-cap-location: bottom
+    keep-tex: false
+  html:
+    toc: false
+bibliography: references.bib
+csl: https://www.zotero.org/styles/chicago-author-date
+link-citations: true
+---
+
+## 2.1 From race-based zoning to the private deed
+
+Restrictive covenants — clauses in real-estate deeds that bar non-white
+ownership or occupancy — became the dominant instrument of residential
+segregation in the United States only after explicit municipal racial
+zoning was foreclosed by *Buchanan v. Warley* [@buchanan1917]. White
+homeowners' associations, real-estate developers, and the National
+Association of Real Estate Boards (NAREB) responded by shifting the
+mechanism of exclusion from public ordinance to private contract
+[@gotham2000urban; @rothstein2017]. By the 1920s, racial covenants
+had become a standard product of the residential real-estate industry,
+embedded in newly platted subdivisions and grafted onto existing housing
+stock through neighborhood petitions [@brooks2013saving;
+@trounstine2018].
+
+Washington, DC, occupied a peculiar legal position in this transition.
+The Fourteenth Amendment's Equal Protection Clause does not directly
+apply to the District as a federal territory, leaving the constitutional
+status of public discrimination ambiguous well into the twentieth
+century [@hurd1948]. The District also experienced rapid Black
+in-migration during the Great Migration, while its housing supply
+remained tightly bounded by Pierre L'Enfant's original
+fifty-square-mile diamond. These three conditions — constitutional
+ambiguity, demographic pressure, and geographic constraint — set the
+stage for an unusually intense and well-documented covenant regime
+[@harris1999chocolate].
+
+## 2.2 The mature covenant regime in DC, 1920–1948
+
+By the early 1920s, white residents in established northwest DC
+neighborhoods were organizing block-by-block covenant petitions. These
+petitions typically required signature by a stated fraction of property
+owners on a block, ran for renewable twenty-one-year terms, and were
+recorded as encumbrances against the underlying titles. The Mapping
+Segregation in Washington DC project, led since 2014 by historians Mara
+Cherkasky, Sarah Jane Shoenfeld, and Brian Kraft, has digitized
+approximately 24,000 such deed restrictions through February 2023
+[@mappingsegregationdc]. Geographic concentration in the
+Mapping Segregation collection lies disproportionately in the northwest
+quadrant east of Rock Creek Park — the same neighborhoods that today
+remain among the city's wealthiest and whitest census tracts.
+
+The legal authority underwriting the regime came directly from a DC
+case. In 1922, Irene Corrigan attempted to sell her S Street NW
+property to John and Helen Curtis, an African-American couple. Thirty
+white homeowners had signed a covenant the prior year, and Corrigan's
+neighbor Buckley sued to enjoin the sale. *Corrigan v. Buckley*
+[@corrigan1926] reached the Supreme Court in 1926, which held that
+private racial covenants were enforceable as contracts and not subject
+to the Fifth Amendment's protections against state action. The decision
+gave covenants explicit constitutional cover for the next twenty-two
+years and accelerated their adoption throughout the District and
+nationally.
+
+## 2.3 Economic motivations and industry coordination
+
+The economic literature treats restrictive covenants as a coordination
+device. Brooks [-@brooks2011covenants] demonstrates that covenants
+functioned even after their legal enforceability ended, because the
+binding constraint was social rather than judicial: signed covenants
+generated common knowledge among neighbors, which sustained
+discriminatory practice through informal sanction. Two complementary
+incentives drove white owners and developers. First, the prevailing
+real-estate orthodoxy — codified in NAREB's 1924 Code of Ethics and the
+Federal Housing Administration's 1936 *Underwriting Manual* — held that
+racial integration would lower property values; the FHA's
+discriminatory underwriting practices made this prediction
+self-fulfilling [@rothstein2017]. Second, covenants allowed
+homeowners to extract a quasi-rent from racial exclusion, capitalized
+into house prices and resistant to dissipation as long as nearby
+neighborhoods remained covenanted [@brooks2013saving;
+@aaronson2021holc].
+
+This motivation structure aligned the interests of three otherwise
+disparate parties: individual homeowners protecting capitalized racial
+premia, developers responding to lender requirements, and the federal
+housing apparatus, whose underwriting maps and FHA mortgage insurance
+operationalized the same racial logic at scale. The result was an
+implicit public-private partnership in residential exclusion that
+reached its high-water mark just before the Second World War
+[@trounstine2018].
+
+## 2.4 Hurd v. Hodge and the formal end
+
+The covenant regime collapsed legally on May 3, 1948, when the Supreme
+Court decided two companion cases. In *Shelley v. Kraemer*
+[@shelley1948], the Court ruled that judicial enforcement of
+racial covenants by *state* courts constituted state action and
+violated the Fourteenth Amendment. Because that holding turned on the
+Equal Protection Clause and therefore did not reach the District, the
+Court issued a separate opinion in *Hurd v. Hodge* [@hurd1948],
+holding that federal courts in the District could not enforce racial
+covenants either. The *Hurd* opinion grounded its conclusion in the
+Civil Rights Act of 1866 and the principle that DC residents must not
+be denied federal-court protections enjoyed by state residents. James
+Hurd, a Black plaintiff who had purchased a covenanted home on Bryant
+Street NW, supplied DC with its own foundational case.
+
+Critically, neither *Shelley* nor *Hurd* invalidated the covenants
+themselves. They forbade only judicial enforcement. Existing covenants
+remained encumbrances of record on tens of thousands of DC deeds well
+into the 1970s and beyond, when state-level legislation began to
+permit affirmative removal [@brooks2013saving; @mappingsegregationdc].
+
+## 2.5 Persistence and economic legacy
+
+Existing economic work, principally on cities other than the District,
+finds that the geography established by mid-century covenant regimes
+persists in present-day outcomes. Sood, Speagle, and Ehrman-Solberg
+[-@sood2019minneapolis] document that Minneapolis parcels with
+historical covenants exhibit higher contemporary house values and
+remain disproportionately white, conditional on observable
+characteristics. West and colleagues [-@west2024lasting] find
+correlations between historical covenant density and contemporary
+health and intergenerational mobility outcomes. Aaronson, Hartley, and
+Mazumder [-@aaronson2021holc], using a regression-discontinuity
+design at HOLC neighborhood boundaries, document that 1930s redlining
+maps still predict homeownership, house values, and credit access in
+the 2010s — eighty years after the maps were drawn.
+
+The DC case has been less studied econometrically, in part because
+HOLC did not produce a public security map for the District and
+Mapping Segregation's parcel-level data have only recently become
+analytically tractable. The present paper exploits that recent
+tractability to apply boundary-discontinuity techniques at the level
+of the individual covenant — a finer geographic resolution than the
+neighborhood-level HOLC analyses on which the existing literature
+relies.
+
+## 2.6 Implications for the empirical strategy
+
+Three features of the DC covenant regime motivate the empirical
+strategy in Section 4. First, the boundary between covenanted and
+non-covenanted parcels is irregular but extremely fine-grained: deeds
+were recorded at the lot scale, so the geographic discontinuity in the
+regime is on the order of tens of metres. Second, the *timing* of the
+regime's legal end — May 1948 — is uniformly exogenous to local
+characteristics, since the *Shelley* and *Hurd* decisions were national
+events with a single date. Third, geographic and economic outcomes
+that postdate 1948 by decades — surface temperature, tree canopy,
+food-store density, contemporary income — were measured under
+institutional regimes that no longer formally permitted racial
+exclusion, allowing residual discontinuities at covenant boundaries
+to be interpreted as the legacy of the historical regime rather than
+its contemporaneous operation.
+
+The remainder of the paper develops this strategy formally and
+implements it on a 100-metre hexagonal grid covering all of the
+District, joining covenant-edge proximity to physical features
+extracted from satellite-derived rasters and to demographic and
+service-access measures drawn from the American Community Survey, DC
+Open Data, and NOAA climate records.
+
+## References {.unnumbered}

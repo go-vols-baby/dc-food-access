@@ -1,0 +1,172 @@
+---
+title: "Summary Statistics Tables"
+subtitle: "Hex master table v2 — Washington, DC"
+author: "[author], [affiliation]"
+date: today
+format:
+  pdf:
+    documentclass: article
+    geometry:
+      - margin=0.85in
+    fontsize: 10pt
+    linestretch: 1.05
+    keep-tex: false
+    include-in-header:
+      text: |
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{array}
+        \usepackage{multirow}
+        \usepackage{wrapfig}
+        \usepackage{float}
+        \usepackage{colortbl}
+        \usepackage{pdflscape}
+        \usepackage{tabu}
+        \usepackage{threeparttable}
+        \usepackage{caption}
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(tidyverse); library(here); library(knitr); library(kableExtra)
+})
+m <- read_csv(here("data","processed","hex_master_v2.csv"),
+              show_col_types = FALSE)
+```
+
+\noindent
+The 100 m hex grid covers the District of Columbia at apothem 100 m
+(cell area ≈ 34{,}640 m²) and contains **`r format(nrow(m), big.mark=",")`
+cells**.  Variables are organised by source: physical
+geography, demographics (areal-weighted from ACS 2019–2023 5-year
+tracts), heat & vegetation (DC Heat Sensitivity Index 2018 + Urban Tree
+Canopy 2020), accessibility (distances and buffer counts to amenities
+in DC Open Data), and historical baselines (decennial Census 1940 and
+1970 at the block level via the GW Center for Washington Area Studies).
+
+## Table 1. Physical geography (per cell)
+
+```{r tab1}
+phys_vars <- c("elev_m","slope_deg","tri","P_TREECOVER","P_IMPSURF",
+               "AIRTEMP_MEAN","uhi_idx",
+               "canopy_pct_2011","canopy_pct_2015","canopy_change_11_20")
+labs <- c("Elevation (m)","Slope (deg)","Terrain ruggedness",
+          "% tree cover","% impervious",
+          "Mean air temperature (C)","UHI index",
+          "Canopy 2011 (%)","Canopy 2015 (%)","Canopy change 2011-2020 (pp)")
+sumtab <- function(d, vars, labs) {
+  out <- d |>
+    select(all_of(vars)) |>
+    pivot_longer(everything(), names_to = "var", values_to = "v") |>
+    group_by(var) |>
+    summarise(N = sum(!is.na(v)),
+              `% NA` = round(100 * mean(is.na(v)), 1),
+              Min   = round(min(v, na.rm = TRUE), 2),
+              Q1    = round(quantile(v, 0.25, na.rm = TRUE), 2),
+              Median = round(median(v, na.rm = TRUE), 2),
+              Mean  = round(mean(v, na.rm = TRUE), 2),
+              Q3    = round(quantile(v, 0.75, na.rm = TRUE), 2),
+              Max   = round(max(v, na.rm = TRUE), 2),
+              SD    = round(sd(v, na.rm = TRUE), 2),
+              .groups = "drop") |>
+    mutate(var = factor(var, levels = vars, labels = labs)) |>
+    arrange(var)
+  out |> rename(Variable = var)
+}
+sumtab(m, phys_vars, labs) |>
+  kbl(format = "latex", booktabs = TRUE, linesep = "",
+      caption = "Physical geography features per hex cell.") |>
+  kable_styling(latex_options = c("hold_position","scale_down"))
+```
+
+## Table 2. Demographics (areal-weighted, ACS 2019–2023)
+
+```{r tab2}
+demo_vars <- c("median_hh_income","pct_poverty","pct_no_veh","pct_snap",
+               "pct_black","pct_hisp","pop_density_per_km2")
+demo_labs <- c("Median HH income ($)","% in poverty","% no vehicle",
+               "% SNAP receipt","% Black non-Hispanic","% Hispanic",
+               "Population density (per km^2)")
+sumtab(m, demo_vars, demo_labs) |>
+  kbl(format = "latex", booktabs = TRUE, linesep = "",
+      caption = "Demographic features per hex cell. Pct values are 0-1 fractions.") |>
+  kable_styling(latex_options = c("hold_position","scale_down"))
+```
+
+## Table 3. Distance to nearest amenity (metres)
+
+```{r tab3}
+dist_vars <- c("d_grocery_m","d_metro_m","d_bus_m","d_pharm_m",
+               "d_farmers_m","d_liquor_active_m","d_liquor_cancelled_m")
+dist_labs <- c("Grocery store","Metro station","Bus stop","Pharmacy",
+               "Farmers market","Liquor (active)","Liquor (cancelled)")
+sumtab(m, dist_vars, dist_labs) |>
+  kbl(format = "latex", booktabs = TRUE, linesep = "",
+      caption = "Distance from hex centroid to nearest amenity (metres).") |>
+  kable_styling(latex_options = c("hold_position","scale_down"))
+```
+
+## Table 4. Buffer counts within radius
+
+```{r tab4}
+buf_vars <- c("n_grocery_500m","n_grocery_800m","n_liquor_500m",
+              "n_liquor_cancelled_500m","n_metro_1km","n_bus_500m")
+buf_labs <- c("Grocery within 500 m","Grocery within 800 m",
+              "Liquor active within 500 m","Liquor cancelled within 500 m",
+              "Metro within 1000 m","Bus within 500 m")
+sumtab(m, buf_vars, buf_labs) |>
+  kbl(format = "latex", booktabs = TRUE, linesep = "",
+      caption = "Counts of points within stated radius of hex centroid.") |>
+  kable_styling(latex_options = c("hold_position"))
+```
+
+## Table 5. Historical baselines (1940 & 1970)
+
+```{r tab5}
+hist_vars <- c("pct_nonwhite_1940","pct_owner_1940","pct_no_bath_1940",
+               "pct_nonwhite_1970","pct_white_owner_1970","pct_crowded_1970",
+               "d_nonwhite_1940_1970")
+hist_labs <- c("% non-white (1940)","% owner-occupied (1940)",
+               "% no bath (1940)","% non-white (1970)",
+               "% white owner-occupied (1970)","% crowded (1970)",
+               "Delta non-white 1940-1970 (pp)")
+sumtab(m, hist_vars, hist_labs) |>
+  kbl(format = "latex", booktabs = TRUE, linesep = "",
+      caption = "Historical census baselines, areal-weighted from decennial block-level data.") |>
+  kable_styling(latex_options = c("hold_position","scale_down"))
+```
+
+## Table 6. Cells per ward
+
+```{r tab6}
+ward_tab <- m |>
+  filter(!is.na(ward)) |>
+  group_by(Ward = ward) |>
+  summarise(
+    Cells = n(),
+    `Median HH income` = round(median(median_hh_income, na.rm = TRUE)),
+    `% poverty (median)` = round(100 * median(pct_poverty, na.rm = TRUE), 1),
+    `Canopy 2011 (%)` = round(median(canopy_pct_2011, na.rm = TRUE), 1),
+    `% impervious` = round(median(P_IMPSURF, na.rm = TRUE), 1),
+    `Median dist. to grocery (m)` = round(median(d_grocery_m, na.rm = TRUE)),
+    .groups = "drop") |>
+  arrange(Ward)
+ward_tab |>
+  kbl(format = "latex", booktabs = TRUE, linesep = "",
+      caption = "Cell counts and medians per DC ward.") |>
+  kable_styling(latex_options = c("hold_position","scale_down"))
+```
+
+## Sources
+
+ACS 2019--2023 5-year via tidycensus; DC Open Data ArcGIS Hub
+(Business Goods and Service, Business Licensing and Grants,
+Transportation Rail/Bus, Administrative Boundaries, Health, Urban Tree
+Canopy); USGS 3DEP elevation via the elevatr R package; PRISM Climate
+Group monthly precipitation; NOAA GHCN-Daily station data;
+GW Center for Washington Area Studies / Leah Brooks decennial-block
+historical archive.
