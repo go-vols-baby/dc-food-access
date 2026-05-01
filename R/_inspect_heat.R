@@ -1,0 +1,5 @@
+suppressPackageStartupMessages({library(sf); library(dplyr)})
+h <- read_sf(here::here("data","spatial","heat_sensitivity_index.geojson"))
+cat("rows:", nrow(h), "cols:", ncol(h), "geom:", as.character(unique(st_geometry_type(h))), "\n")
+print(names(h))
+print(head(st_drop_geometry(h), 3))

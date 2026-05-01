@@ -1,0 +1,11 @@
+suppressPackageStartupMessages({library(sf); library(dplyr)})
+u <- "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Business_Goods_and_Service_WebMercator/MapServer/4/query?where=1%3D1&outFields=*&outSR=4326&f=geojson&resultRecordCount=5"
+x <- st_read(u, quiet = TRUE)
+cat("ncol:", ncol(x), "\n")
+print(head(x, 2))
+cat("\nWriting to test.geojson then re-reading:\n")
+st_write(x, "test_out.geojson", delete_dsn = TRUE, quiet = TRUE)
+y <- st_read("test_out.geojson", quiet = TRUE)
+cat("ncol after roundtrip:", ncol(y), "\n")
+print(names(y))
+file.remove("test_out.geojson")

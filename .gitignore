@@ -1,0 +1,24 @@
+# Heavy raw data — lives outside OneDrive at C:/dc-data
+data/raw/prism/
+data/raw/bbl.csv*
+data/raw/usda_*.xlsx
+data/raw/*.csv.gz
+
+# Heavy spatial layers (kept locally)
+data/spatial/sr_311_*.geojson*
+data/spatial/impervious_*.geojson*
+
+# R / RStudio
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# Local-only env file (contains API keys)
+.Renviron
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
