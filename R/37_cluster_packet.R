@@ -7,6 +7,7 @@ suppressPackageStartupMessages({
   library(patchwork); library(gridExtra); library(grid)
 })
 source(here("R","_helpers.R"))
+source(here("R","_cluster_names.R"))
 
 sp <- here("data","spatial"); pr <- here("data","processed"); out <- here("output")
 
@@ -38,9 +39,14 @@ cell_clusters <- m |> select(cell_id) |>
   left_join(c4, by = "cell_id") |>
   left_join(c5, by = "cell_id") |>
   left_join(c6, by = "cell_id") |>
-  mutate(across(c(C1_k5, C1_k7, C2_k5, C2_k7, C3_k5, C3_k7,
-                  C4, C5, C6_k5, C6_k8),
-                ~ factor(.x)))
+  mutate(
+    C1_k5 = apply_cluster_names(C1_k5, "C1_k5"),
+    C2_k5 = apply_cluster_names(C2_k5, "C2_k5"),
+    C3_k5 = apply_cluster_names(C3_k5, "C3_k5"),
+    C4    = apply_cluster_names(C4,    "C4"),
+    C6_k5 = apply_cluster_names(C6_k5, "C6_k5"),
+    across(c(C1_k7, C2_k7, C3_k7, C5, C6_k8), ~ factor(.x))
+  )
 
 cell_geo <- hex |> left_join(cell_clusters, by = "cell_id")
 
@@ -49,7 +55,8 @@ PAL <- function(n, palette = "Set2")
            as.character(seq_len(n)))
 
 PAL_ALT <- function(vals, base = "Set2") {
-  v <- as.character(sort(unique(vals[!is.na(vals)])))
+  v <- if (is.factor(vals)) levels(droplevels(vals[!is.na(vals)]))
+       else as.character(sort(unique(vals[!is.na(vals)])))
   setNames(RColorBrewer::brewer.pal(max(3, length(v)), base)[seq_along(v)], v)
 }
 
