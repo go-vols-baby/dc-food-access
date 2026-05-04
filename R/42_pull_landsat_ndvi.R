@@ -21,7 +21,8 @@ suppressPackageStartupMessages({
 
 source(here("R","_paths.R"))
 sp <- here("data","spatial")
-ndvi_dir <- here("data","spatial","ndvi")
+ndvi_dir <- file.path(Sys.getenv("DC_DATA_LOCAL", "C:/dc-data"),
+                      "spatial", "ndvi")
 dir.create(ndvi_dir, recursive = TRUE, showWarnings = FALSE)
 pr <- here("data","processed")
 

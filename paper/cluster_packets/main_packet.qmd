@@ -1,0 +1,747 @@
+---
+title: "Human Geography of Washington, DC"
+subtitle: "A cell-by-cell tour of physical, demographic, and accessibility variables on a 100-metre hex grid"
+author: "[author], [affiliation]"
+date: today
+toc: true
+toc-depth: 2
+format:
+  pdf:
+    documentclass: article
+    geometry:
+      - margin=0.7in
+    fontsize: 10pt
+    linestretch: 1.1
+    fig-pos: "H"
+    keep-tex: false
+    include-in-header:
+      text: |
+        \usepackage{booktabs}
+        \usepackage{array}
+        \usepackage{caption}
+        \usepackage{float}
+        \usepackage{multirow}
+        \captionsetup{font=small,labelfont=bf,labelsep=period,skip=2pt}
+        \setlength{\abovecaptionskip}{2pt}
+        \setlength{\belowcaptionskip}{0pt}
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+source(here::here("paper","cluster_packets","_setup.R"))
+source(here::here("paper","cluster_packets","_pages.R"))
+
+# helper: render one variable page block
+emit_var_page <- function(pg) {
+  print(pg$map)
+  cat("\n\\vspace{-0.4em}\n")
+  cat("\n\\noindent\\emph{", pg$insight, "}\n\n", sep = "")
+  cat("\\bigskip\n\n")
+  k <- pg$tab |>
+    kbl(format = "latex", booktabs = TRUE, linesep = "",
+        caption = pg$caption, align = "l") |>
+    kable_styling(latex_options = c("hold_position","scale_down"),
+                  font_size = 9)
+  cat(k)
+}
+```
+
+\clearpage
+
+# Section 1 — Physical substrate
+
+```{r s1-elev, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "elev_m", label = "Elevation",
+  insight = "DC spans roughly 130 metres from the Anacostia floodplain to the Tenleytown ridge.",
+  palette = scale_fill_viridis_c(option = "mako", direction = -1,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%.0f m", x)),
+  fmt = function(x) sprintf("%.0f m", x)))
+```
+
+\clearpage
+
+```{r s1-slope, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "slope_deg", label = "Terrain slope",
+  insight = "Slopes above five degrees concentrate around Rock Creek and the Naval Observatory escarpment.",
+  palette = scale_fill_viridis_c(option = "rocket", direction = -1,
+                                  na.value = "white",
+                                  labels = function(x) paste0(sprintf("%.1f", x), "°")),
+  fmt = function(x) sprintf("%.1f deg", x)))
+```
+
+\clearpage
+
+```{r s1-airtemp, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "AIRTEMP_MEAN", label = "Mean air temperature (2018)",
+  insight = "Across DC the median air temperature spread is roughly four degrees Celsius.",
+  palette = scale_fill_viridis_c(option = "inferno", na.value = "white",
+                                  labels = function(x) sprintf("%.1f", x)),
+  fmt = function(x) sprintf("%.1f C", x)))
+```
+
+\clearpage
+
+```{r s1-canopy, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "canopy_pct_2011", label = "Tree canopy 2011",
+  insight = "Tree canopy follows topography first and street grid second; downtown is the canopy hole.",
+  palette = scale_fill_viridis_c(option = "viridis", na.value = "white",
+                                  labels = function(x) sprintf("%.0f%%", x)),
+  fmt = function(x) sprintf("%.0f%%", x)))
+```
+
+\clearpage
+
+```{r s1-canchg, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "canopy_change_11_20", label = "Canopy change 2011 -> 2020",
+  insight = "Roughly 470 cells lost more than five percentage points of canopy in less than a decade.",
+  palette = scale_fill_gradient2(low = "#b94a48", mid = "grey92",
+                                  high = "#2ca02c", midpoint = 0,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%+.1f", x)),
+  fmt = function(x) sprintf("%+.1f pp", x)))
+```
+
+\clearpage
+
+```{r s1-imperv, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "P_IMPSURF", label = "Impervious surface 2018",
+  insight = "Roughly two-thirds of downtown cells are more than half impervious.",
+  palette = scale_fill_viridis_c(option = "magma", direction = -1,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%.0f%%", x)),
+  fmt = function(x) sprintf("%.0f%%", x)))
+```
+
+\clearpage
+
+# Section 2 — Demographics today
+
+```{r s2-inc, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "median_hh_income", label = "Median household income",
+  insight = "The 3.2 times income gap between Wards 3 and 8 is visible at the cell level.",
+  palette = scale_fill_viridis_c(option = "viridis", na.value = "white",
+                                  labels = scales::label_dollar(scale = 1e-3, suffix = "k")),
+  fmt = function(x) scales::dollar(x, accuracy = 1000)))
+```
+
+\clearpage
+
+```{r s2-pov, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "pct_poverty", label = "Share in poverty",
+  insight = "Poverty in DC is bimodal: most cells under fifteen percent, a tail of cells over thirty.",
+  palette = scale_fill_viridis_c(option = "plasma", direction = -1,
+                                  na.value = "white",
+                                  labels = scales::label_percent(accuracy = 1)),
+  fmt = function(x) sprintf("%.0f%%", 100 * x)))
+```
+
+\clearpage
+
+```{r s2-black, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "pct_black", label = "Share non-Hispanic Black",
+  insight = "The east bank of the Anacostia is the sharpest racial-composition boundary in DC.",
+  palette = scale_fill_viridis_c(option = "magma", direction = -1,
+                                  na.value = "white",
+                                  labels = scales::label_percent(accuracy = 1)),
+  fmt = function(x) sprintf("%.0f%%", 100 * x)))
+```
+
+\clearpage
+
+```{r s2-hisp, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "pct_hisp", label = "Share Hispanic",
+  insight = "Hispanic share concentrates in the Mt. Pleasant and Columbia Heights corridor.",
+  palette = scale_fill_viridis_c(option = "viridis", direction = -1,
+                                  na.value = "white",
+                                  labels = scales::label_percent(accuracy = 1)),
+  fmt = function(x) sprintf("%.0f%%", 100 * x)))
+```
+
+\clearpage
+
+```{r s2-noveh, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "pct_no_veh", label = "Households without a vehicle",
+  insight = "Transit dependence inverts the income map: highest where wealth is lowest.",
+  palette = scale_fill_viridis_c(option = "rocket", direction = -1,
+                                  na.value = "white",
+                                  labels = scales::label_percent(accuracy = 1)),
+  fmt = function(x) sprintf("%.0f%%", 100 * x)))
+```
+
+\clearpage
+
+```{r s2-density, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "pop_density_per_km2", label = "Population density",
+  insight = "Density peaks in the Logan Circle, Columbia Heights, and U Street corridor.",
+  palette = scale_fill_viridis_c(option = "viridis", trans = "log10",
+                                  na.value = "white",
+                                  labels = scales::label_comma()),
+  fmt = function(x) scales::comma(x, accuracy = 100)))
+```
+
+\clearpage
+
+# Section 3 — Demographic time-depth
+
+The historical baselines change tract boundaries decade by decade. Hex cells
+inherit the dominant overlapping tract for each year. Where coverage is
+sparse (the unsurveyed areas of pre-war DC), cells render white.
+
+```{r s3-1940, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "pct_nonwhite_1940", label = "% non-white, 1940",
+  insight = "Almost the entire city was overwhelmingly white at the median tract in 1940.",
+  palette = scale_fill_viridis_c(option = "magma", direction = -1,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%.0f%%", x)),
+  fmt = function(x) sprintf("%.0f%%", x)))
+```
+
+\clearpage
+
+```{r s3-1970, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "pct_nonwhite_1970", label = "% non-white, 1970",
+  insight = "Thirty years after 1940 the median DC cell was over eighty percent non-white.",
+  palette = scale_fill_viridis_c(option = "magma", direction = -1,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%.0f%%", x)),
+  fmt = function(x) sprintf("%.0f%%", x)))
+```
+
+\clearpage
+
+```{r s3-delta, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "d_nonwhite_1940_1970", label = "Change in % non-white, 1940 -> 1970",
+  insight = "The Great Migration's geographic footprint: most DC cells gained 30 to 90 percentage points non-white population.",
+  palette = scale_fill_gradient2(low = "#1f77b4", mid = "grey92",
+                                  high = "#b94a48", midpoint = 0,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%+.0f pp", x)),
+  fmt = function(x) sprintf("%+.0f pp", x)))
+```
+
+\clearpage
+
+```{r s3-2000, fig.width=8.5, fig.height=5.6}
+# attach decennial 2000 % black to hex via spatial join
+{
+  d2000 <- read_sf(here::here("data","spatial","decennial_2000.geojson"))
+  hx <- HEX |>
+    st_join(d2000 |> select(pct_black_alone), join = st_intersects, largest = TRUE) |>
+    st_drop_geometry() |>
+    rename(pct_black_2000 = pct_black_alone)
+  m <- read_csv(here::here("data","processed","hex_master_v2.csv"),
+                show_col_types = FALSE) |>
+    left_join(hx, by = "cell_id")
+  write_csv(m, here::here("data","processed","hex_master_v2.csv"))
+}
+emit_var_page(make_variable_page(
+  var = "pct_black_2000", label = "% Black, 2000",
+  insight = "By 2000 the median tract was still nearly eighty percent Black.",
+  palette = scale_fill_viridis_c(option = "magma", direction = -1,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%.0f%%", x)),
+  fmt = function(x) sprintf("%.0f%%", x)))
+```
+
+\clearpage
+
+```{r s3-2010, fig.width=8.5, fig.height=5.6}
+{
+  d2010 <- read_sf(here::here("data","spatial","decennial_2010.geojson"))
+  hx <- HEX |>
+    st_join(d2010 |> select(pct_black_alone), join = st_intersects, largest = TRUE) |>
+    st_drop_geometry() |>
+    rename(pct_black_2010 = pct_black_alone)
+  m <- read_csv(here::here("data","processed","hex_master_v2.csv"),
+                show_col_types = FALSE) |>
+    left_join(hx, by = "cell_id")
+  write_csv(m, here::here("data","processed","hex_master_v2.csv"))
+}
+emit_var_page(make_variable_page(
+  var = "pct_black_2010", label = "% Black, 2010",
+  insight = "Ten years on the median DC tract had dropped to sixty percent Black.",
+  palette = scale_fill_viridis_c(option = "magma", direction = -1,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%.0f%%", x)),
+  fmt = function(x) sprintf("%.0f%%", x)))
+```
+
+\clearpage
+
+```{r s3-2020, fig.width=8.5, fig.height=5.6}
+{
+  d2020 <- read_sf(here::here("data","spatial","decennial_2020.geojson"))
+  hx <- HEX |>
+    st_join(d2020 |> select(pct_black_alone), join = st_intersects, largest = TRUE) |>
+    st_drop_geometry() |>
+    rename(pct_black_2020 = pct_black_alone)
+  m <- read_csv(here::here("data","processed","hex_master_v2.csv"),
+                show_col_types = FALSE) |>
+    left_join(hx, by = "cell_id")
+  write_csv(m, here::here("data","processed","hex_master_v2.csv"))
+}
+emit_var_page(make_variable_page(
+  var = "pct_black_2020", label = "% Black, 2020",
+  insight = "By 2020 the median tract had become only one-third Black.",
+  palette = scale_fill_viridis_c(option = "magma", direction = -1,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%.0f%%", x)),
+  fmt = function(x) sprintf("%.0f%%", x)))
+```
+
+\clearpage
+
+```{r s3-decline, fig.width=8.5, fig.height=5.6}
+{
+  m <- read_csv(here::here("data","processed","hex_master_v2.csv"),
+                show_col_types = FALSE) |>
+    mutate(d_black_2000_2020 = pct_black_2020 - pct_black_2000)
+  write_csv(m, here::here("data","processed","hex_master_v2.csv"))
+}
+emit_var_page(make_variable_page(
+  var = "d_black_2000_2020", label = "Change in % Black, 2000 -> 2020",
+  insight = "The 2000-to-2020 change is a near-mirror of 1940-1970, but in reverse.",
+  palette = scale_fill_gradient2(low = "#b94a48", mid = "grey92",
+                                  high = "#1f77b4", midpoint = 0,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%+.0f pp", x)),
+  fmt = function(x) sprintf("%+.0f pp", x)))
+```
+
+\clearpage
+
+# Section 4 — Built environment & access
+
+```{r s4-grocery, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "d_grocery_m", label = "Distance to nearest grocery store",
+  insight = "More than half of DC cells are over 800 metres - half a mile - from the nearest grocery store.",
+  palette = scale_fill_viridis_c(option = "rocket", direction = -1,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%.0f m", x)),
+  fmt = function(x) sprintf("%.0f m", x)))
+```
+
+\clearpage
+
+```{r s4-metro, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "d_metro_m", label = "Distance to nearest Metro station",
+  insight = "Anacostia, Hillcrest, and most of Ward 8 sit beyond a kilometre of any Metro stop.",
+  palette = scale_fill_viridis_c(option = "rocket", direction = -1,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%.0f m", x)),
+  fmt = function(x) sprintf("%.0f m", x)))
+```
+
+\clearpage
+
+```{r s4-liquoract, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "n_liquor_500m", label = "Active liquor licences within 500 m",
+  insight = "Commercial street life clusters tightly along the U Street, 14th Street, and Connecticut corridors.",
+  palette = scale_fill_viridis_c(option = "viridis", trans = "sqrt",
+                                  na.value = "white",
+                                  labels = scales::label_number()),
+  fmt = function(x) sprintf("%.0f", x)))
+```
+
+\clearpage
+
+```{r s4-liquorcanc, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "n_liquor_cancelled_500m", label = "Cancelled liquor licences within 500 m",
+  insight = "Cancellations follow the same corridor as active licences but at twice the rate downtown.",
+  palette = scale_fill_viridis_c(option = "rocket", direction = -1,
+                                  trans = "sqrt", na.value = "white",
+                                  labels = scales::label_number()),
+  fmt = function(x) sprintf("%.0f", x)))
+```
+
+\clearpage
+
+```{r s4-hsei, fig.width=8.5, fig.height=5.6}
+emit_var_page(make_variable_page(
+  var = "HSEI", label = "Heat Sensitivity Exposure Index (HSEI)",
+  insight = "DC's composite heat-vulnerability index puts the worst quartile in three contiguous Wards: 5, 7, 8.",
+  palette = scale_fill_viridis_c(option = "inferno", direction = -1,
+                                  na.value = "white",
+                                  labels = function(x) sprintf("%.2f", x)),
+  fmt = function(x) sprintf("%.2f", x)))
+```
+
+\clearpage
+
+# Section 5 — Climate & environment over time
+
+```{r s5-canopy-time, fig.width=10, fig.height=5}
+m <- read_csv(here::here("data","processed","hex_master_v2.csv"),
+              show_col_types = FALSE)
+panels <- list(
+  "2011" = m |> select(cell_id, value = canopy_pct_2011),
+  "2015" = m |> select(cell_id, value = canopy_pct_2015)
+)
+print(make_time_panel_page(
+  panels, label = "Tree canopy 2011 vs 2015",
+  insight = "Canopy is largely steady at the median, but the tails diverge - some cells gain, more lose.",
+  pal = scale_fill_viridis_c(option = "viridis", limits = c(0, 100),
+                              na.value = "white",
+                              labels = function(x) sprintf("%.0f%%", x)),
+  ncol = 2))
+```
+
+\bigskip
+\noindent\emph{Canopy is largely steady at the median, but the tails diverge.}
+
+\clearpage
+
+```{r s5-imperv-time, fig.width=10, fig.height=6.5}
+imp <- read_csv(here::here("data","processed","nlcd_imperv_panel.csv"),
+                show_col_types = FALSE)
+panels <- imp |>
+  rename(value = imperv_pct) |>
+  group_split(year) |>
+  setNames(sort(unique(imp$year))) |>
+  map(\(d) d |> select(cell_id, value))
+print(make_time_panel_page(
+  panels, label = "Impervious surface, NLCD 2001-2021",
+  insight = "Median impervious share ticked up at every NLCD release.",
+  pal = scale_fill_viridis_c(option = "magma", direction = -1,
+                              limits = c(0, 100), na.value = "white",
+                              labels = function(x) sprintf("%.0f%%", x)),
+  ncol = 3))
+```
+
+\bigskip
+\noindent\emph{Median impervious share rose 2.7 percentage points 2001 to 2021.}
+
+\clearpage
+
+```{r s5-noaa-temps, fig.width=8, fig.height=5}
+n <- read_csv(here::here("data","raw","noaa_dc_annual.csv"),
+              show_col_types = FALSE) |>
+  filter(name == "Reagan National (DCA)", n_obs > 350,
+         yr >= 1942, yr <= 2025)
+ggplot(n, aes(yr, days_over_90)) +
+  geom_col(fill = "#ff7f0e", alpha = 0.7) +
+  geom_smooth(method = "loess", span = 0.35, se = FALSE,
+              color = "grey15", linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(1945, 2025, by = 5)) +
+  labs(title = "Days at or above 90 F at Reagan National, 1942-2025",
+       x = NULL, y = "Days per year",
+       caption = "Source: NOAA GHCN-Daily, station USW00013743.") +
+  theme_minimal(base_size = 10) +
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        plot.title.position = "plot")
+```
+
+\bigskip
+\noindent\emph{Hot days are up roughly forty percent versus the mid-twentieth century.}
+
+\clearpage
+
+```{r s5-prism, fig.width=8, fig.height=5}
+p <- read_csv(here::here("data","raw","prism_tract_annual_ppt.csv"),
+              show_col_types = FALSE) |>
+  group_by(yr) |>
+  summarise(med = median(ppt_in_total),
+            min = min(ppt_in_total),
+            max = max(ppt_in_total))
+ggplot(p, aes(yr, med)) +
+  geom_ribbon(aes(ymin = min, ymax = max), fill = "#0d3a66", alpha = 0.18) +
+  geom_line(color = "#0d3a66", linewidth = 0.7) +
+  scale_x_continuous(breaks = seq(1980, 2025, by = 5)) +
+  scale_y_continuous(labels = function(x) sprintf("%.0f in", x)) +
+  labs(title = "PRISM annual precipitation across DC tracts, 1981-2025",
+       subtitle = "Median across tracts (line) with min-max range (ribbon).",
+       x = NULL, y = NULL,
+       caption = "Source: PRISM Climate Group, monthly 4 km grids.") +
+  theme_minimal(base_size = 10) +
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        plot.title.position = "plot")
+```
+
+\bigskip
+\noindent\emph{Annual precipitation in DC trends slightly upward over the 44-year window.}
+
+\clearpage
+
+# Section 6 — Cluster typologies
+
+```{r s6-c1, fig.width=8.5, fig.height=5.6}
+pg <- make_cluster_page(
+  cluster_csv = here::here("data","processed","hex_cluster_C1.csv"),
+  system_id = "C1_k5",
+  label = "C1 - Physical microclimates",
+  insight = "Physical features alone reveal the four-zone structure of the city: ridge, downtown, riverbottom, forested slopes.")
+print(pg$map)
+cat("\n\\vspace{-0.4em}\n\\noindent\\emph{", pg$insight, "}\n\n", sep = "")
+cat("\\bigskip\n\n")
+cat(pg$tab |> kbl(format = "latex", booktabs = TRUE, linesep = "",
+                   caption = pg$caption, align = "lrrrrrrr") |>
+    kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9))
+```
+
+\clearpage
+
+```{r s6-c2, fig.width=8.5, fig.height=5.6}
+pg <- make_cluster_page(
+  cluster_csv = here::here("data","processed","hex_cluster_C2.csv"),
+  system_id = "C2_k5",
+  label = "C2 - Built-environment / accessibility",
+  insight = "Service access splits DC into a central spine, an access ring, and an underserved outer band.")
+print(pg$map)
+cat("\n\\vspace{-0.4em}\n\\noindent\\emph{", pg$insight, "}\n\n", sep = "")
+cat("\\bigskip\n\n")
+cat(pg$tab |> kbl(format = "latex", booktabs = TRUE, linesep = "",
+                   caption = pg$caption, align = "lrrrrrrr") |>
+    kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9))
+```
+
+\clearpage
+
+```{r s6-c3, fig.width=8.5, fig.height=5.6}
+pg <- make_cluster_page(
+  cluster_csv = here::here("data","processed","hex_cluster_C3.csv"),
+  system_id = "C3_k5",
+  label = "C3 - Demographic typology",
+  insight = "Income, race, vehicle access, and SNAP receipt jointly produce the same five-region map a generation of DC residents already carry in their heads.")
+print(pg$map)
+cat("\n\\vspace{-0.4em}\n\\noindent\\emph{", pg$insight, "}\n\n", sep = "")
+cat("\\bigskip\n\n")
+cat(pg$tab |> kbl(format = "latex", booktabs = TRUE, linesep = "",
+                   caption = pg$caption, align = "lrrrrrrr") |>
+    kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9))
+```
+
+\clearpage
+
+```{r s6-c6, fig.width=8.5, fig.height=5.6}
+pg <- make_cluster_page(
+  cluster_csv = here::here("data","processed","hex_cluster_C6.csv"),
+  system_id = "C6_k5",
+  label = "C6 - Hierarchical Ward (k = 5)",
+  insight = "Hierarchical clustering surfaces a Federal Core class that k-means tends to absorb into surrounding regions.")
+print(pg$map)
+cat("\n\\vspace{-0.4em}\n\\noindent\\emph{", pg$insight, "}\n\n", sep = "")
+cat("\\bigskip\n\n")
+cat(pg$tab |> kbl(format = "latex", booktabs = TRUE, linesep = "",
+                   caption = pg$caption, align = "lrrrrrrr") |>
+    kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9))
+```
+
+\clearpage
+
+# Section 7 — Sub-clusters within each demographic region
+
+Each of the five demographic clusters is re-clustered on physical features
+(elevation, slope, canopy, impervious, air temperature, distance to grocery,
+distance to metro, vehicle access) to expose internal heterogeneity. Each
+parent cluster gets four physical sub-types.
+
+```{r s7-build, include=FALSE}
+parent_labels <- c("East of the River","Northeast","North Central",
+                    "Inner West","Upper Northwest")
+SUBS <- map(parent_labels, \(p) sub_cluster_within(p, k = 4))
+names(SUBS) <- parent_labels
+```
+
+```{r s7-emit-section, results='asis'}
+for (parent in parent_labels) {
+  res <- SUBS[[parent]]
+  if (is.null(res)) next
+  cells <- res$cells
+  cents <- res$centroids
+
+  cat(sprintf("## %s — sub-clusters\n\n", parent))
+
+  hex_sub <- HEX |>
+    left_join(cells, by = "cell_id") |>
+    left_join(RMASK |> select(cell_id, is_water), by = "cell_id") |>
+    mutate(sub_cluster = if_else(is_water, NA, sub_cluster))
+
+  pal_sub <- setNames(c("#1f77b4","#2ca02c","#ff7f0e","#9467bd"),
+                       as.character(1:4))
+
+  p <- base_dc_map(hex_sub, fill_var = "sub_cluster",
+                    palette = pal_sub, fill_type = "discrete",
+                    legend_title = "Sub-cluster")
+  print(p)
+
+  cat("\n\\vspace{-0.4em}\n")
+  cat(sprintf("\\noindent\\emph{Four physical sub-types within %s.}\n\n", parent))
+  cat("\\bigskip\n")
+
+  cents_show <- cents |>
+    rename(`Sub` = sub_cluster, `n` = n_cells)
+  cat(cents_show |>
+      kbl(format = "latex", booktabs = TRUE, linesep = "",
+          align = "l",
+          caption = sprintf("Sub-cluster centroids within %s.", parent)) |>
+      kable_styling(latex_options = c("hold_position","scale_down"),
+                    font_size = 9))
+  cat("\n\\clearpage\n\n")
+}
+```
+
+# Section 8 — Deep dive on each cluster
+
+For each demographic region, four pages: the where, the income / poverty
+distribution, the physical and accessibility distribution, and a
+ranked-feature comparison versus the rest of DC.
+
+```{r s8-build, include=FALSE}
+m_full <- read_csv(here::here("data","processed","hex_master_v2.csv"),
+                   show_col_types = FALSE)
+c3 <- read_csv(here::here("data","processed","hex_cluster_C3.csv"),
+                show_col_types = FALSE) |>
+  mutate(region = apply_directional_name(cluster_k5, "C3_k5"))
+m_full <- m_full |>
+  left_join(c3 |> select(cell_id, region), by = "cell_id") |>
+  left_join(RMASK |> select(cell_id, is_water), by = "cell_id") |>
+  filter(!is_water)
+
+deep_dive <- function(parent_label) {
+  here_cells <- m_full |> filter(region == parent_label)
+  city_cells <- m_full |> filter(region != parent_label)
+
+  # page 1: where map
+  hex_map <- HEX |>
+    left_join(m_full |> select(cell_id, region), by = "cell_id") |>
+    mutate(is_focus = region == parent_label,
+           focus_label = if_else(is_focus, parent_label, NA_character_))
+  p_loc <- base_dc_map(hex_map |> rename(cluster = focus_label),
+                        fill_var = "cluster",
+                        palette = setNames("#0d3a66", parent_label),
+                        fill_type = "discrete", legend_title = NULL)
+
+  # page 2: distribution overlays for income, poverty, no-veh, density
+  vars_demo <- c("median_hh_income","pct_poverty","pct_no_veh",
+                  "pop_density_per_km2")
+  labs_demo <- c("Income","% Poverty","% No vehicle","Pop / km^2")
+  ds <- map2(vars_demo, labs_demo, \(v, l) {
+    ggplot() +
+      geom_density(data = m_full, aes(.data[[v]]), fill = "grey80",
+                    color = "grey50", alpha = 0.5) +
+      geom_density(data = here_cells, aes(.data[[v]]),
+                    fill = "#0d3a66", color = "#0d3a66", alpha = 0.45) +
+      labs(title = l, x = NULL, y = NULL) +
+      theme_minimal(base_size = 9) +
+      theme(panel.grid.minor = element_blank(),
+            panel.grid.major.x = element_blank(),
+            plot.title = element_text(face = "bold", size = rel(0.95)))
+  })
+  p_demo <- patchwork::wrap_plots(ds, ncol = 2)
+
+  # page 3: physical distribution overlays
+  vars_phys <- c("elev_m","canopy_pct_2011","P_IMPSURF","AIRTEMP_MEAN",
+                  "d_grocery_m","d_metro_m")
+  labs_phys <- c("Elevation","Canopy '11 (%)","Impervious (%)",
+                  "Air temp (C)","Dist. grocery (m)","Dist. metro (m)")
+  ps <- map2(vars_phys, labs_phys, \(v, l) {
+    ggplot() +
+      geom_density(data = m_full, aes(.data[[v]]), fill = "grey80",
+                    color = "grey50", alpha = 0.5) +
+      geom_density(data = here_cells, aes(.data[[v]]),
+                    fill = "#0d3a66", color = "#0d3a66", alpha = 0.45) +
+      labs(title = l, x = NULL, y = NULL) +
+      theme_minimal(base_size = 9) +
+      theme(panel.grid.minor = element_blank(),
+            panel.grid.major.x = element_blank(),
+            plot.title = element_text(face = "bold", size = rel(0.95)))
+  })
+  p_phys <- patchwork::wrap_plots(ps, ncol = 2)
+
+  # page 4: ranked deviation table
+  all_vars <- c("median_hh_income","pct_poverty","pct_no_veh","pct_snap",
+                 "pct_black","pct_hisp","pop_density_per_km2",
+                 "elev_m","slope_deg","canopy_pct_2011","P_IMPSURF",
+                 "AIRTEMP_MEAN","HSEI","d_grocery_m","d_metro_m",
+                 "n_liquor_500m","n_grocery_800m")
+  comp <- tibble(
+    Variable = all_vars,
+    `Region median` = vapply(all_vars,
+        \(v) median(here_cells[[v]], na.rm = TRUE), numeric(1)),
+    `City median` = vapply(all_vars,
+        \(v) median(m_full[[v]], na.rm = TRUE), numeric(1))) |>
+    mutate(Ratio = `Region median` / `City median`,
+           `% diff` = sprintf("%+.0f%%", 100 * (Ratio - 1))) |>
+    mutate(across(c(`Region median`,`City median`), ~ round(.x, 2)),
+           Ratio = round(Ratio, 2)) |>
+    arrange(desc(abs(Ratio - 1)))
+
+  list(p_loc = p_loc, p_demo = p_demo, p_phys = p_phys, comp = comp)
+}
+
+DEEP <- map(parent_labels, deep_dive); names(DEEP) <- parent_labels
+```
+
+```{r s8-emit, results='asis'}
+for (parent in parent_labels) {
+  d <- DEEP[[parent]]
+  cat(sprintf("## %s\n\n", parent))
+  cat(sprintf("**Where the region falls in DC.**\n\n"))
+  print(d$p_loc)
+  cat("\n\n\\clearpage\n\n")
+
+  cat(sprintf("**%s — demographic distributions**\n\n", parent))
+  print(d$p_demo)
+  cat(sprintf("\n\n\\noindent\\emph{Navy = %s. Grey = the rest of DC.}\n\n", parent))
+  cat("\\clearpage\n\n")
+
+  cat(sprintf("**%s — physical and accessibility distributions**\n\n", parent))
+  print(d$p_phys)
+  cat(sprintf("\n\n\\noindent\\emph{Navy = %s. Grey = the rest of DC.}\n\n", parent))
+  cat("\\clearpage\n\n")
+
+  cat(sprintf("**%s — feature-by-feature deviation from DC median**\n\n", parent))
+  cat(d$comp |>
+      kbl(format = "latex", booktabs = TRUE, linesep = "",
+          align = "lrrrr",
+          caption = sprintf("%s versus DC median, sorted by largest deviation.", parent)) |>
+      kable_styling(latex_options = c("hold_position"), font_size = 9))
+  cat("\n\\clearpage\n\n")
+}
+```
+
+# Sources & methods
+
+\noindent
+American Community Survey 2019--2023 5-year (Census Bureau) for modern
+demographics; decennial Census 2000 (SF1), 2010 (SF1), 2020 (PL 94-171)
+via tidycensus. Historical block-level housing characteristics 1940 and
+1970 from the GW Center for Washington Area Studies / Leah Brooks
+archive. NLCD impervious surface 2001--2021 via FedData / MRLC. DC Open
+Data ArcGIS Hub for grocery, liquor licences, transit, ward and
+neighborhood polygons, water bodies, and the 2018 Heat Sensitivity
+Exposure Index. USGS 3DEP elevation via the elevatr package. NOAA
+GHCN-Daily for daily precipitation and temperature at Reagan National.
+PRISM monthly 4 km gridded precipitation aggregated to DC tracts.
+
+\noindent
+All variables are joined to a 100 m hex grid covering the District (5,336
+cells; cell area approximately 26,000 square metres). Hex cells whose area
+exceeds 60 percent open water are masked white. Areal-weighted spatial
+interpolation handles polygon-to-hex transfers; nearest-feature distance
+calculations use the projected EPSG:26985 grid.

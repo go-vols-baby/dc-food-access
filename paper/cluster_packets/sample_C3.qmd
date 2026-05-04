@@ -1,0 +1,99 @@
+---
+title: "C3 · Demographic Typology of Washington, DC"
+subtitle: "Five regions identified by k-means on income, poverty, vehicle access, SNAP, race, and population density"
+date: today
+author: "[author], [affiliation]"
+format:
+  pdf:
+    documentclass: article
+    geometry:
+      - margin=0.7in
+    fontsize: 10pt
+    linestretch: 1.1
+    fig-pos: "H"
+    keep-tex: false
+    include-in-header:
+      text: |
+        \usepackage{booktabs}
+        \usepackage{array}
+        \usepackage{caption}
+        \captionsetup{font=small,labelfont=bf,labelsep=period}
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+source(here::here("paper","cluster_packets","_setup.R"))
+```
+
+```{r build, fig.width=7.5, fig.height=5.4, out.width="100%"}
+p <- render_cluster_page(
+  cluster_csv = here::here("data","processed","hex_cluster_C3.csv"),
+  system_id   = "C3_k5",
+  palette     = CLUSTER_PAL,
+  caption_one_liner = "Five demographic regions emerge cleanly along the city's east-west axis."
+)
+print(p)
+```
+
+\vspace{-0.4em}
+
+\noindent
+\emph{Source: ACS 2019--2023 5-year, areal-weighted to a 100\,m hex grid; k-means on six standardised features. Hex cells dominated by open water (>40\% area) are masked white.}
+
+\bigskip
+
+```{r table}
+m <- read_csv(here::here("data","processed","hex_master_v2.csv"),
+              show_col_types = FALSE)
+c3 <- read_csv(here::here("data","processed","hex_cluster_C3.csv"),
+               show_col_types = FALSE)
+joined <- m |>
+  left_join(c3, by = "cell_id") |>
+  left_join(RMASK |> select(cell_id, is_water), by = "cell_id") |>
+  filter(!is.na(cluster_k5), !is_water) |>
+  mutate(region = apply_directional_name(cluster_k5, "C3_k5"))
+
+stats <- joined |>
+  group_by(region) |>
+  summarise(
+    Cells = n(),
+    `Med. income` = scales::dollar(median(median_hh_income, na.rm = TRUE),
+                                    accuracy = 1000),
+    `% poverty`   = sprintf("%.0f%%", 100 * median(pct_poverty, na.rm = TRUE)),
+    `% no veh.`   = sprintf("%.0f%%", 100 * median(pct_no_veh, na.rm = TRUE)),
+    `% Black`     = sprintf("%.0f%%", 100 * median(pct_black, na.rm = TRUE)),
+    `% Hisp.`     = sprintf("%.0f%%", 100 * median(pct_hisp, na.rm = TRUE)),
+    `Pop / km^2`  = scales::comma(median(pop_density_per_km2, na.rm = TRUE),
+                                   accuracy = 100),
+    .groups = "drop"
+  ) |>
+  arrange(desc(`% Black`))
+
+stats |>
+  kbl(format = "latex", booktabs = TRUE, linesep = "",
+      align = "lrrrrrrr",
+      caption = "Median household profile per demographic region. Reading top to bottom traces the east-of-river to upper-northwest income gradient.") |>
+  kable_styling(latex_options = c("hold_position", "scale_down"),
+                font_size = 9)
+```
+
+\vspace{0.4em}
+
+\noindent
+\textbf{What the map shows.} The five regions correspond closely to vernacular
+DC geography. East of the Anacostia (Wards 7--8) emerges as the
+lowest-income, highest-poverty cluster (`East of the River'). Upper Northwest
+sits at the opposite extreme: median household incomes nearly triple, with
+the lowest poverty share of any region. The remaining three clusters trace a
+continuum across the older residential city, separated less by income than
+by race composition, density, and Latino population share.
+
+\noindent
+\textbf{What the map cannot show.} The cluster assignment is spatially
+implicit but not spatially constrained: any hex cell whose features match
+the centroid receives the label, regardless of contiguity with the bulk of
+the cluster. The visible coherence of the regions is therefore a finding,
+not an assumption.

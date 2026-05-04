@@ -21,27 +21,26 @@ epochs <- c(2001, 2006, 2011, 2016, 2019, 2021)
 hex <- read_sf(file.path(sp, "hex_grid_100m.geojson")) |>
   st_transform(5070)  # NLCD's native CRS (EPSG:5070 Albers)
 
+# FedData writes its own filenames. We accept whatever it returns and
+# extract values directly from the SpatRaster.
 panel <- list()
 for (yr in epochs) {
-  out_tif <- file.path(sp, "nlcd", sprintf("nlcd_imperv_%d.tif", yr))
-  if (!file.exists(out_tif)) {
-    cat("Pulling NLCD impervious ", yr, "...\n", sep = "")
-    r <- tryCatch(
-      FedData::get_nlcd(template = dc_aoi, label = sprintf("dc_%d", yr),
-                         year = yr, dataset = "impervious",
-                         force.redo = FALSE, extraction.dir = file.path(sp,"nlcd")),
-      error = function(e) { message("  fail: ", e$message); NULL })
-    if (!is.null(r)) {
-      terra::writeRaster(rast(r), out_tif, overwrite = TRUE)
-    }
-  }
-  if (file.exists(out_tif)) {
-    r <- terra::rast(out_tif)
-    vals <- exactextractr::exact_extract(r, hex, fun = "mean", progress = FALSE)
-    panel[[as.character(yr)]] <- tibble(cell_id = hex$cell_id,
-                                         year = yr,
-                                         imperv_pct = vals)
-  }
+  cat("Pulling NLCD impervious ", yr, "...\n", sep = "")
+  r <- tryCatch(
+    FedData::get_nlcd(template = dc_aoi, label = sprintf("dc_%d", yr),
+                       year = yr, dataset = "impervious",
+                       force.redo = FALSE, extraction.dir = file.path(sp,"nlcd")),
+    error = function(e) { message("  fail: ", e$message); NULL })
+  if (is.null(r)) next
+
+  # FedData returns either a SpatRaster (terra) or a RasterLayer (raster).
+  # Coerce to terra and align CRS to hex if needed.
+  rt <- if (inherits(r, "SpatRaster")) r else terra::rast(r)
+  vals <- exactextractr::exact_extract(rt, st_transform(hex, sf::st_crs(rt)$wkt),
+                                        fun = "mean", progress = FALSE)
+  panel[[as.character(yr)]] <- tibble(cell_id = hex$cell_id,
+                                       year = yr,
+                                       imperv_pct = vals)
 }
 
 panel_df <- bind_rows(panel)
