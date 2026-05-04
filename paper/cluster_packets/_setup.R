@@ -141,12 +141,9 @@ base_dc_map <- function(hex_map,
     geom_sf(data = NEIGHBS, fill = NA, color = "grey55",
             linewidth = 0.15, alpha = 0.6)
 
-  # Big translucent ward numbers (subtle reference points)
+  # Ward outlines as a tier-2 reference (numbers removed per request)
   p <- p +
-    geom_sf(data = WARDS, fill = NA, color = "grey25", linewidth = 0.45) +
-    geom_text(data = WARD_CENT, aes(X, Y, label = ward_num),
-              size = 18, alpha = 0.32, color = "grey5",
-              fontface = "bold")
+    geom_sf(data = WARDS, fill = NA, color = "grey25", linewidth = 0.45)
 
   # Callout neighborhood labels: pushed radially outside the city outline
   p <- p +
