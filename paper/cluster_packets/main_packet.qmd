@@ -13,7 +13,7 @@ format:
     fontsize: 10pt
     linestretch: 1.1
     fig-pos: "H"
-    keep-tex: false
+    keep-tex: true
     include-in-header:
       text: |
         \usepackage{booktabs}
@@ -34,18 +34,24 @@ execute:
 source(here::here("paper","cluster_packets","_setup.R"))
 source(here::here("paper","cluster_packets","_pages.R"))
 
-# helper: render one variable page block
+# Wrap a chunk of literal LaTeX so pandoc's markdown reader recognises it
+# as raw LaTeX rather than a paragraph of text. Surrounding the block with
+# blank lines is the key signal pandoc uses for raw_tex.
+raw_latex <- function(x) {
+  cat("\n\n", x, "\n\n", sep = "")
+}
+
+# Render one variable page: map, italic insight line, kable table.
 emit_var_page <- function(pg) {
   print(pg$map)
-  cat("\n\\vspace{-0.4em}\n")
-  cat("\n\\noindent\\emph{", pg$insight, "}\n\n", sep = "")
-  cat("\\bigskip\n\n")
+  raw_latex(sprintf("\\vspace{-0.4em}\n\\noindent\\emph{%s}\n\\bigskip",
+                     pg$insight))
   k <- pg$tab |>
     kbl(format = "latex", booktabs = TRUE, linesep = "",
         caption = pg$caption, align = "l") |>
     kable_styling(latex_options = c("hold_position","scale_down"),
                   font_size = 9)
-  cat(k)
+  raw_latex(as.character(k))
 }
 ```
 
@@ -53,7 +59,7 @@ emit_var_page <- function(pg) {
 
 # Section 1 — Physical substrate
 
-```{r s1-elev, fig.width=8.5, fig.height=5.6}
+```{r s1-elev, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "elev_m", label = "Elevation",
   insight = "DC spans roughly 130 metres from the Anacostia floodplain to the Tenleytown ridge.",
@@ -65,7 +71,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s1-slope, fig.width=8.5, fig.height=5.6}
+```{r s1-slope, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "slope_deg", label = "Terrain slope",
   insight = "Slopes above five degrees concentrate around Rock Creek and the Naval Observatory escarpment.",
@@ -77,7 +83,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s1-airtemp, fig.width=8.5, fig.height=5.6}
+```{r s1-airtemp, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "AIRTEMP_MEAN", label = "Mean air temperature (2018)",
   insight = "Across DC the median air temperature spread is roughly four degrees Celsius.",
@@ -88,7 +94,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s1-canopy, fig.width=8.5, fig.height=5.6}
+```{r s1-canopy, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "canopy_pct_2011", label = "Tree canopy 2011",
   insight = "Tree canopy follows topography first and street grid second; downtown is the canopy hole.",
@@ -99,7 +105,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s1-canchg, fig.width=8.5, fig.height=5.6}
+```{r s1-canchg, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "canopy_change_11_20", label = "Canopy change 2011 -> 2020",
   insight = "Roughly 470 cells lost more than five percentage points of canopy in less than a decade.",
@@ -112,7 +118,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s1-imperv, fig.width=8.5, fig.height=5.6}
+```{r s1-imperv, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "P_IMPSURF", label = "Impervious surface 2018",
   insight = "Roughly two-thirds of downtown cells are more than half impervious.",
@@ -126,7 +132,7 @@ emit_var_page(make_variable_page(
 
 # Section 2 — Demographics today
 
-```{r s2-inc, fig.width=8.5, fig.height=5.6}
+```{r s2-inc, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "median_hh_income", label = "Median household income",
   insight = "The 3.2 times income gap between Wards 3 and 8 is visible at the cell level.",
@@ -137,7 +143,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s2-pov, fig.width=8.5, fig.height=5.6}
+```{r s2-pov, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "pct_poverty", label = "Share in poverty",
   insight = "Poverty in DC is bimodal: most cells under fifteen percent, a tail of cells over thirty.",
@@ -149,7 +155,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s2-black, fig.width=8.5, fig.height=5.6}
+```{r s2-black, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "pct_black", label = "Share non-Hispanic Black",
   insight = "The east bank of the Anacostia is the sharpest racial-composition boundary in DC.",
@@ -161,7 +167,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s2-hisp, fig.width=8.5, fig.height=5.6}
+```{r s2-hisp, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "pct_hisp", label = "Share Hispanic",
   insight = "Hispanic share concentrates in the Mt. Pleasant and Columbia Heights corridor.",
@@ -173,7 +179,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s2-noveh, fig.width=8.5, fig.height=5.6}
+```{r s2-noveh, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "pct_no_veh", label = "Households without a vehicle",
   insight = "Transit dependence inverts the income map: highest where wealth is lowest.",
@@ -185,7 +191,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s2-density, fig.width=8.5, fig.height=5.6}
+```{r s2-density, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "pop_density_per_km2", label = "Population density",
   insight = "Density peaks in the Logan Circle, Columbia Heights, and U Street corridor.",
@@ -203,7 +209,7 @@ The historical baselines change tract boundaries decade by decade. Hex cells
 inherit the dominant overlapping tract for each year. Where coverage is
 sparse (the unsurveyed areas of pre-war DC), cells render white.
 
-```{r s3-1940, fig.width=8.5, fig.height=5.6}
+```{r s3-1940, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "pct_nonwhite_1940", label = "% non-white, 1940",
   insight = "Almost the entire city was overwhelmingly white at the median tract in 1940.",
@@ -215,7 +221,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s3-1970, fig.width=8.5, fig.height=5.6}
+```{r s3-1970, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "pct_nonwhite_1970", label = "% non-white, 1970",
   insight = "Thirty years after 1940 the median DC cell was over eighty percent non-white.",
@@ -227,7 +233,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s3-delta, fig.width=8.5, fig.height=5.6}
+```{r s3-delta, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "d_nonwhite_1940_1970", label = "Change in % non-white, 1940 -> 1970",
   insight = "The Great Migration's geographic footprint: most DC cells gained 30 to 90 percentage points non-white population.",
@@ -240,19 +246,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s3-2000, fig.width=8.5, fig.height=5.6}
-# attach decennial 2000 % black to hex via spatial join
-{
-  d2000 <- read_sf(here::here("data","spatial","decennial_2000.geojson"))
-  hx <- HEX |>
-    st_join(d2000 |> select(pct_black_alone), join = st_intersects, largest = TRUE) |>
-    st_drop_geometry() |>
-    rename(pct_black_2000 = pct_black_alone)
-  m <- read_csv(here::here("data","processed","hex_master_v2.csv"),
-                show_col_types = FALSE) |>
-    left_join(hx, by = "cell_id")
-  write_csv(m, here::here("data","processed","hex_master_v2.csv"))
-}
+```{r s3-2000, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "pct_black_2000", label = "% Black, 2000",
   insight = "By 2000 the median tract was still nearly eighty percent Black.",
@@ -264,18 +258,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s3-2010, fig.width=8.5, fig.height=5.6}
-{
-  d2010 <- read_sf(here::here("data","spatial","decennial_2010.geojson"))
-  hx <- HEX |>
-    st_join(d2010 |> select(pct_black_alone), join = st_intersects, largest = TRUE) |>
-    st_drop_geometry() |>
-    rename(pct_black_2010 = pct_black_alone)
-  m <- read_csv(here::here("data","processed","hex_master_v2.csv"),
-                show_col_types = FALSE) |>
-    left_join(hx, by = "cell_id")
-  write_csv(m, here::here("data","processed","hex_master_v2.csv"))
-}
+```{r s3-2010, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "pct_black_2010", label = "% Black, 2010",
   insight = "Ten years on the median DC tract had dropped to sixty percent Black.",
@@ -287,18 +270,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s3-2020, fig.width=8.5, fig.height=5.6}
-{
-  d2020 <- read_sf(here::here("data","spatial","decennial_2020.geojson"))
-  hx <- HEX |>
-    st_join(d2020 |> select(pct_black_alone), join = st_intersects, largest = TRUE) |>
-    st_drop_geometry() |>
-    rename(pct_black_2020 = pct_black_alone)
-  m <- read_csv(here::here("data","processed","hex_master_v2.csv"),
-                show_col_types = FALSE) |>
-    left_join(hx, by = "cell_id")
-  write_csv(m, here::here("data","processed","hex_master_v2.csv"))
-}
+```{r s3-2020, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "pct_black_2020", label = "% Black, 2020",
   insight = "By 2020 the median tract had become only one-third Black.",
@@ -310,13 +282,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s3-decline, fig.width=8.5, fig.height=5.6}
-{
-  m <- read_csv(here::here("data","processed","hex_master_v2.csv"),
-                show_col_types = FALSE) |>
-    mutate(d_black_2000_2020 = pct_black_2020 - pct_black_2000)
-  write_csv(m, here::here("data","processed","hex_master_v2.csv"))
-}
+```{r s3-decline, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "d_black_2000_2020", label = "Change in % Black, 2000 -> 2020",
   insight = "The 2000-to-2020 change is a near-mirror of 1940-1970, but in reverse.",
@@ -331,7 +297,7 @@ emit_var_page(make_variable_page(
 
 # Section 4 — Built environment & access
 
-```{r s4-grocery, fig.width=8.5, fig.height=5.6}
+```{r s4-grocery, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "d_grocery_m", label = "Distance to nearest grocery store",
   insight = "More than half of DC cells are over 800 metres - half a mile - from the nearest grocery store.",
@@ -343,7 +309,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s4-metro, fig.width=8.5, fig.height=5.6}
+```{r s4-metro, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "d_metro_m", label = "Distance to nearest Metro station",
   insight = "Anacostia, Hillcrest, and most of Ward 8 sit beyond a kilometre of any Metro stop.",
@@ -355,7 +321,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s4-liquoract, fig.width=8.5, fig.height=5.6}
+```{r s4-liquoract, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "n_liquor_500m", label = "Active liquor licences within 500 m",
   insight = "Commercial street life clusters tightly along the U Street, 14th Street, and Connecticut corridors.",
@@ -367,7 +333,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s4-liquorcanc, fig.width=8.5, fig.height=5.6}
+```{r s4-liquorcanc, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "n_liquor_cancelled_500m", label = "Cancelled liquor licences within 500 m",
   insight = "Cancellations follow the same corridor as active licences but at twice the rate downtown.",
@@ -379,7 +345,7 @@ emit_var_page(make_variable_page(
 
 \clearpage
 
-```{r s4-hsei, fig.width=8.5, fig.height=5.6}
+```{r s4-hsei, fig.width=8.5, fig.height=5.6, results='asis'}
 emit_var_page(make_variable_page(
   var = "HSEI", label = "Heat Sensitivity Exposure Index (HSEI)",
   insight = "DC's composite heat-vulnerability index puts the worst quartile in three contiguous Wards: 5, 7, 8.",
@@ -489,66 +455,66 @@ ggplot(p, aes(yr, med)) +
 
 # Section 6 — Cluster typologies
 
-```{r s6-c1, fig.width=8.5, fig.height=5.6}
+```{r s6-c1, fig.width=8.5, fig.height=5.6, results='asis'}
 pg <- make_cluster_page(
   cluster_csv = here::here("data","processed","hex_cluster_C1.csv"),
   system_id = "C1_k5",
   label = "C1 - Physical microclimates",
   insight = "Physical features alone reveal the four-zone structure of the city: ridge, downtown, riverbottom, forested slopes.")
 print(pg$map)
-cat("\n\\vspace{-0.4em}\n\\noindent\\emph{", pg$insight, "}\n\n", sep = "")
-cat("\\bigskip\n\n")
-cat(pg$tab |> kbl(format = "latex", booktabs = TRUE, linesep = "",
-                   caption = pg$caption, align = "lrrrrrrr") |>
-    kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9))
+raw_latex(sprintf("\\vspace{-0.4em}\n\\noindent\\emph{%s}\n\\bigskip", pg$insight))
+raw_latex(as.character(pg$tab |>
+  kbl(format = "latex", booktabs = TRUE, linesep = "",
+      caption = pg$caption, align = "lrrrrrrr") |>
+  kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9)))
 ```
 
 \clearpage
 
-```{r s6-c2, fig.width=8.5, fig.height=5.6}
+```{r s6-c2, fig.width=8.5, fig.height=5.6, results='asis'}
 pg <- make_cluster_page(
   cluster_csv = here::here("data","processed","hex_cluster_C2.csv"),
   system_id = "C2_k5",
   label = "C2 - Built-environment / accessibility",
   insight = "Service access splits DC into a central spine, an access ring, and an underserved outer band.")
 print(pg$map)
-cat("\n\\vspace{-0.4em}\n\\noindent\\emph{", pg$insight, "}\n\n", sep = "")
-cat("\\bigskip\n\n")
-cat(pg$tab |> kbl(format = "latex", booktabs = TRUE, linesep = "",
-                   caption = pg$caption, align = "lrrrrrrr") |>
-    kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9))
+raw_latex(sprintf("\\vspace{-0.4em}\n\\noindent\\emph{%s}\n\\bigskip", pg$insight))
+raw_latex(as.character(pg$tab |>
+  kbl(format = "latex", booktabs = TRUE, linesep = "",
+      caption = pg$caption, align = "lrrrrrrr") |>
+  kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9)))
 ```
 
 \clearpage
 
-```{r s6-c3, fig.width=8.5, fig.height=5.6}
+```{r s6-c3, fig.width=8.5, fig.height=5.6, results='asis'}
 pg <- make_cluster_page(
   cluster_csv = here::here("data","processed","hex_cluster_C3.csv"),
   system_id = "C3_k5",
   label = "C3 - Demographic typology",
   insight = "Income, race, vehicle access, and SNAP receipt jointly produce the same five-region map a generation of DC residents already carry in their heads.")
 print(pg$map)
-cat("\n\\vspace{-0.4em}\n\\noindent\\emph{", pg$insight, "}\n\n", sep = "")
-cat("\\bigskip\n\n")
-cat(pg$tab |> kbl(format = "latex", booktabs = TRUE, linesep = "",
-                   caption = pg$caption, align = "lrrrrrrr") |>
-    kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9))
+raw_latex(sprintf("\\vspace{-0.4em}\n\\noindent\\emph{%s}\n\\bigskip", pg$insight))
+raw_latex(as.character(pg$tab |>
+  kbl(format = "latex", booktabs = TRUE, linesep = "",
+      caption = pg$caption, align = "lrrrrrrr") |>
+  kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9)))
 ```
 
 \clearpage
 
-```{r s6-c6, fig.width=8.5, fig.height=5.6}
+```{r s6-c6, fig.width=8.5, fig.height=5.6, results='asis'}
 pg <- make_cluster_page(
   cluster_csv = here::here("data","processed","hex_cluster_C6.csv"),
   system_id = "C6_k5",
   label = "C6 - Hierarchical Ward (k = 5)",
   insight = "Hierarchical clustering surfaces a Federal Core class that k-means tends to absorb into surrounding regions.")
 print(pg$map)
-cat("\n\\vspace{-0.4em}\n\\noindent\\emph{", pg$insight, "}\n\n", sep = "")
-cat("\\bigskip\n\n")
-cat(pg$tab |> kbl(format = "latex", booktabs = TRUE, linesep = "",
-                   caption = pg$caption, align = "lrrrrrrr") |>
-    kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9))
+raw_latex(sprintf("\\vspace{-0.4em}\n\\noindent\\emph{%s}\n\\bigskip", pg$insight))
+raw_latex(as.character(pg$tab |>
+  kbl(format = "latex", booktabs = TRUE, linesep = "",
+      caption = pg$caption, align = "lrrrrrrr") |>
+  kable_styling(latex_options = c("hold_position","scale_down"), font_size = 9)))
 ```
 
 \clearpage
@@ -589,18 +555,16 @@ for (parent in parent_labels) {
                     legend_title = "Sub-cluster")
   print(p)
 
-  cat("\n\\vspace{-0.4em}\n")
-  cat(sprintf("\\noindent\\emph{Four physical sub-types within %s.}\n\n", parent))
-  cat("\\bigskip\n")
+  raw_latex(sprintf("\\vspace{-0.4em}\n\\noindent\\emph{Four physical sub-types within %s.}\n\\bigskip", parent))
 
   cents_show <- cents |>
     rename(`Sub` = sub_cluster, `n` = n_cells)
-  cat(cents_show |>
+  raw_latex(as.character(cents_show |>
       kbl(format = "latex", booktabs = TRUE, linesep = "",
           align = "l",
           caption = sprintf("Sub-cluster centroids within %s.", parent)) |>
       kable_styling(latex_options = c("hold_position","scale_down"),
-                    font_size = 9))
+                    font_size = 9)))
   cat("\n\\clearpage\n\n")
 }
 ```
@@ -679,17 +643,39 @@ deep_dive <- function(parent_label) {
                  "elev_m","slope_deg","canopy_pct_2011","P_IMPSURF",
                  "AIRTEMP_MEAN","HSEI","d_grocery_m","d_metro_m",
                  "n_liquor_500m","n_grocery_800m")
+  pretty_names <- c(
+    median_hh_income      = "Median household income",
+    pct_poverty           = "% in poverty",
+    pct_no_veh            = "% without vehicle",
+    pct_snap              = "% on SNAP",
+    pct_black             = "% non-Hispanic Black",
+    pct_hisp              = "% Hispanic",
+    pop_density_per_km2   = "Population per sq.km",
+    elev_m                = "Elevation (m)",
+    slope_deg             = "Terrain slope (deg.)",
+    canopy_pct_2011       = "Tree canopy 2011 (%)",
+    P_IMPSURF             = "Impervious surface (%)",
+    AIRTEMP_MEAN          = "Air temperature (deg.C)",
+    HSEI                  = "Heat sensitivity index",
+    d_grocery_m           = "Distance to grocery (m)",
+    d_metro_m             = "Distance to metro (m)",
+    n_liquor_500m         = "Liquor licences within 500 m",
+    n_grocery_800m        = "Groceries within 800 m"
+  )
   comp <- tibble(
-    Variable = all_vars,
+    Variable = pretty_names[all_vars],
     `Region median` = vapply(all_vars,
         \(v) median(here_cells[[v]], na.rm = TRUE), numeric(1)),
     `City median` = vapply(all_vars,
         \(v) median(m_full[[v]], na.rm = TRUE), numeric(1))) |>
-    mutate(Ratio = `Region median` / `City median`,
-           `% diff` = sprintf("%+.0f%%", 100 * (Ratio - 1))) |>
+    mutate(
+      Ratio = ifelse(`City median` == 0, NA_real_,
+                     `Region median` / `City median`),
+      `% diff` = ifelse(is.na(Ratio), "n/a",
+                        sprintf("%+.0f%%", 100 * (Ratio - 1)))) |>
     mutate(across(c(`Region median`,`City median`), ~ round(.x, 2)),
-           Ratio = round(Ratio, 2)) |>
-    arrange(desc(abs(Ratio - 1)))
+           Ratio = ifelse(is.na(Ratio), NA, round(Ratio, 2))) |>
+    arrange(desc(abs(replace_na(Ratio, 0) - 1)))
 
   list(p_loc = p_loc, p_demo = p_demo, p_phys = p_phys, comp = comp)
 }
@@ -716,11 +702,11 @@ for (parent in parent_labels) {
   cat("\\clearpage\n\n")
 
   cat(sprintf("**%s — feature-by-feature deviation from DC median**\n\n", parent))
-  cat(d$comp |>
+  raw_latex(as.character(d$comp |>
       kbl(format = "latex", booktabs = TRUE, linesep = "",
           align = "lrrrr",
           caption = sprintf("%s versus DC median, sorted by largest deviation.", parent)) |>
-      kable_styling(latex_options = c("hold_position"), font_size = 9))
+      kable_styling(latex_options = c("hold_position"), font_size = 9)))
   cat("\n\\clearpage\n\n")
 }
 ```
