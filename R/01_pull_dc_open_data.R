@@ -46,7 +46,8 @@ fetch_arcgis <- function(service, layer, out_path, page_size = 2000) {
     out <- st_read(tf, quiet = TRUE)
     unlink(tf); out
   })
-  out <- bind_rows(feats)
+  out <- bind_rows(feats) |>
+    select(-starts_with("REP_"))   # council-member contact fields on the wards layer
   st_write(out, out_path, delete_dsn = TRUE, quiet = TRUE)
   invisible(out)
 }
