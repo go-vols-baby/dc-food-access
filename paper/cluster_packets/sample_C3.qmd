@@ -2,7 +2,7 @@
 title: "C3 · Demographic Typology of Washington, DC"
 subtitle: "Five regions identified by k-means on income, poverty, vehicle access, SNAP, race, and population density"
 date: today
-author: "[author], [affiliation]"
+author: "Steele Schoeberl"
 format:
   pdf:
     documentclass: article

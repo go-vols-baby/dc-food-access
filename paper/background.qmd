@@ -1,7 +1,7 @@
 ---
 title: "Background: Racial Covenants and the Geography of Mid-Century Washington"
 subtitle: "Section 2 of: *Imprinted on the asphalt — physical and social geography in Washington, DC*"
-author: "[author], [affiliation]"
+author: "Steele Schoeberl"
 date: today
 format:
   pdf:

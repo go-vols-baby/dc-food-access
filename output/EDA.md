@@ -1181,28 +1181,6 @@ _Generated:_  2026-04-30 03:42:52.450386
 5 https://www.dccouncil.us/council/council-member-mary-m-cheh                1
 6 https://www.dccouncil.us/council/councilmember-allen                       1
 
-- `REP_PHONE` —
-# A tibble: 6 × 2
-  REP_PHONE          n
-  <chr>          <int>
-1 (202) 724-8028     1
-2 (202) 724-8045     1
-3 (202) 724-8052     1
-4 (202) 724-8058     1
-5 (202) 724-8062     1
-6 (202) 724-8068     1
-
-- `REP_EMAIL` —
-# A tibble: 6 × 2
-  REP_EMAIL                     n
-  <chr>                     <int>
-1 bnadeau@dccouncil.us          1
-2 bpinto@dccouncil.us           1
-3 callen@dccouncil.us           1
-4 jlewisgeorge@dccouncil.us     1
-5 mfrumin@dccouncil.gov         1
-6 twhite@dccouncil.us           1
-
 ---
 
 ## `acs_federal_workers_tract.csv`  

@@ -1,7 +1,7 @@
 ---
 title: "Human Geography of Washington, DC"
 subtitle: "A cell-by-cell tour of physical, demographic, and accessibility variables on a 100-metre hex grid"
-author: "[author], [affiliation]"
+author: "Steele Schoeberl"
 date: today
 toc: true
 toc-depth: 2
@@ -13,7 +13,7 @@ format:
     fontsize: 10pt
     linestretch: 1.1
     fig-pos: "H"
-    keep-tex: true
+    keep-tex: false
     include-in-header:
       text: |
         \usepackage{booktabs}

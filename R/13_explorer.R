@@ -68,7 +68,8 @@ points <- bind_rows(grocery_tbl, liquor_tbl, liq_end_tbl) |>
 cat("Total points in explorer: ", nrow(points), "\n")
 cat("By kind:\n"); print(count(points, kind))
 
-sd <- SharedData$new(points, key = ~paste(kind, name, address, sep="|"))
+points <- points |> mutate(uid = row_number())
+sd <- SharedData$new(points, key = ~uid)
 
 # --- Color palettes for choropleths -------------------------------------
 pal_burden  <- colorNumeric("inferno", comp$burden, na.color = "#cccccc",
@@ -149,10 +150,10 @@ tbl <- datatable(sd,
                    buttons = c("csv","excel","copy"),
                    pageLength = 12,
                    scrollX = TRUE,
-                   columnDefs = list(list(visible = FALSE, targets = c(7,8))) # hide lat/lon
+                   columnDefs = list(list(visible = FALSE, targets = c(6,7,8))) # hide lat, lon, uid
                  ),
                  colnames = c("Name","Type","Address","Ward","ZIP","First year",
-                              "Lat","Lon")) |>
+                              "Lat","Lon","uid")) |>
   formatStyle("kind",
               backgroundColor = styleEqual(
                 c("Grocery","Liquor (active)","Liquor (cancelled)"),

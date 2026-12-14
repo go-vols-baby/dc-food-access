@@ -1,7 +1,7 @@
 ---
 title: "Summary Statistics Tables"
 subtitle: "Hex master table v2 — Washington, DC"
-author: "[author], [affiliation]"
+author: "Steele Schoeberl"
 date: today
 format:
   pdf:
